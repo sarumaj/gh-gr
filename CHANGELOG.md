@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The release bot
 writes each version's section from the commits (Conventional Commits) and the hand-written
 Unreleased section.
 
+## 2.8.8 - 2026-12-07
+
+### Dependencies
+
+- update module github.com/go-git/go-git/v5 to v5.19.4
+- update all non-major dependencies
+
 ## 2.8.7 - 2026-11-23
 
 ### Dependencies
