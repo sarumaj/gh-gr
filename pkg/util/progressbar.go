@@ -50,7 +50,7 @@ func (p *Progressbar) Add(i int) *Progressbar {
 
 // Change max value of progressbar.
 func (p *Progressbar) ChangeMax(max int) *Progressbar {
-	p.ProgressBar.ChangeMax64(int64(max))
+	p.ChangeMax64(int64(max))
 	return p
 }
 

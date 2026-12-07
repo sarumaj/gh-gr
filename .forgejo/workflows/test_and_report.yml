@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         go:
-        - 1.26
+        - 1.27
         os:
         - ubuntu-latest
     runs-on: ${{ matrix.os }}
@@ -32,11 +32,11 @@ jobs:
         go-version: ${{ matrix.go }}
     - name: Install go tools
       run: |
-        go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
+        go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
     - name: Run linters
       run: |
         gofmt -s -d $(find . -type f -name '*.go'| grep -v "/vendor/")
-        golangci-lint run -v --timeout 5m && golangci-lint run -v --timeout 5m --exclude-dirs-use-default -e printf
+        golangci-lint run -v --timeout 5m
       shell: bash
     # As JSON with the coverage, for the report below, which also prints the failed
     # tests' output.

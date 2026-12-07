@@ -292,7 +292,7 @@ func (conf Configuration) Display(format, output string, export bool, filters []
 	}
 
 	go func() {
-		defer writer.Close()
+		defer func() { _ = writer.Close() }()
 		supererrors.Except(enc.Encoder(writer, !export && c.ColorsEnabled()).Encode(conf))
 	}()
 

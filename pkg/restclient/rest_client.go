@@ -72,7 +72,7 @@ func (c *RESTClient) GetAllUserRepos(ctx context.Context, include, exclude []str
 
 		switch includes, excludes := util.PatternList(include), util.PatternList(exclude); {
 		case
-			len(include) > 0 && !(includes.RegexMatch(org.Login+"/someRepository", timeout) || includes.RegexMatch(org.Login+"/", timeout)),
+			len(include) > 0 && !includes.RegexMatch(org.Login+"/someRepository", timeout) && !includes.RegexMatch(org.Login+"/", timeout),
 			len(exclude) > 0 && (excludes.RegexMatch(org.Login+"/someRepository", timeout) || excludes.RegexMatch(org.Login+"/", timeout)):
 
 			continue
@@ -98,13 +98,13 @@ func (c *RESTClient) GetOrg(ctx context.Context, name string) (org *resources.Or
 
 // Get all repositories for given organization.
 func (c *RESTClient) GetOrgRepos(ctx context.Context, name string) ([]resources.Repository, error) {
-	c.Progressbar.Describe("Retrieving repositories for GitHub organization: %s...", name)
+	c.Describe("Retrieving repositories for GitHub organization: %s...", name)
 	return getPaged[resources.Repository, []resources.Repository](c, orgReposEp.Format(map[string]any{"owner": name}), ctx)
 }
 
 // Get organizations.
 func (c *RESTClient) GetOrgs(ctx context.Context) ([]resources.Organization, error) {
-	c.Progressbar.Describe("Retrieving GitHub organizations...")
+	c.Describe("Retrieving GitHub organizations...")
 	return getPaged[resources.Organization, []resources.Organization](c, orgsEp, ctx)
 }
 
@@ -165,13 +165,13 @@ func (c *RESTClient) GetUser(ctx context.Context) (user *resources.User, err err
 
 // Get all repositories for given user.
 func (c *RESTClient) GetUserRepos(ctx context.Context) ([]resources.Repository, error) {
-	c.Progressbar.Describe("Retrieving repositories for current user...")
+	c.Describe("Retrieving repositories for current user...")
 	return getPaged[resources.Repository, []resources.Repository](c, userReposEp, ctx)
 }
 
 // get all organizations for given user.
 func (c *RESTClient) GetUserOrgs(ctx context.Context) ([]resources.Organization, error) {
-	c.Progressbar.Describe("Retrieving GitHub organizations for current user...")
+	c.Describe("Retrieving GitHub organizations for current user...")
 	return getPaged[resources.Organization, []resources.Organization](c, userOrgsEp, ctx)
 }
 
