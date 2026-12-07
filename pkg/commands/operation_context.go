@@ -26,5 +26,5 @@ func newOperationContext(values operationContextMap) operationContext {
 
 // Retrieve element from context.
 func unwrapOperationContext[T any](ctx operationContext, key operationContextKey) T {
-	return ctx.Context.Value(key).(T)
+	return ctx.Value(key).(T)
 }

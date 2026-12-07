@@ -23,8 +23,8 @@ type processLockFile struct{ *os.File }
 
 // Release lock (close PID file and remove it).
 func (p processLockFile) Unlock() {
-	pidFilePath := p.File.Name()
-	supererrors.Except(p.File.Close(), os.ErrClosed)
+	pidFilePath := p.Name()
+	supererrors.Except(p.Close(), os.ErrClosed)
 	supererrors.Except(os.Remove(pidFilePath), os.ErrNotExist)
 }
 
@@ -51,7 +51,7 @@ func AcquireProcessIDLock() interface{ Unlock() } {
 	f, err := os.OpenFile(pidFilePath, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, os.ModePerm)
 	supererrors.Except(err, os.ErrNotExist)
 
-	_ = supererrors.ExceptFn(supererrors.W(f.Write([]byte(fmt.Sprint(os.Getpid())))))
+	_ = supererrors.ExceptFn(supererrors.W(fmt.Fprint(f, os.Getpid())))
 
 	return processLockFile{File: f}
 }
