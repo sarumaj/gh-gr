@@ -1,5 +1,5 @@
-# charm.land/lipgloss/v2 v2.0.6
-## explicit; go 1.25.0
+# charm.land/lipgloss/v2 v2.1.1
+## explicit; go 1.26.0
 charm.land/lipgloss/v2
 # code.gitea.io/sdk/gitea v0.25.1
 ## explicit; go 1.26
@@ -81,8 +81,8 @@ github.com/charmbracelet/x/windows
 # github.com/cli/browser v1.3.0
 ## explicit; go 1.21
 github.com/cli/browser
-# github.com/cli/go-gh/v2 v2.17.0
-## explicit; go 1.26.7
+# github.com/cli/go-gh/v2 v2.17.1
+## explicit; go 1.27
 github.com/cli/go-gh/v2/internal/set
 github.com/cli/go-gh/v2/internal/yamlmap
 github.com/cli/go-gh/v2/pkg/api
@@ -314,11 +314,11 @@ github.com/lucasb-eyer/go-colorful
 # github.com/mattn/go-colorable v0.1.15
 ## explicit; go 1.18
 github.com/mattn/go-colorable
-# github.com/mattn/go-isatty v0.0.22
-## explicit; go 1.21
-github.com/mattn/go-isatty
-# github.com/mattn/go-runewidth v0.0.24
+# github.com/mattn/go-isatty v0.0.24
 ## explicit; go 1.20
+github.com/mattn/go-isatty
+# github.com/mattn/go-runewidth v0.0.31
+## explicit; go 1.23
 github.com/mattn/go-runewidth
 # github.com/mgutz/ansi v0.0.0-20200706080929-d51e80ef957d
 ## explicit
