@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The release bot
 writes each version's section from the commits (Conventional Commits) and the hand-written
 Unreleased section.
 
+## 2.8.9 - 2026-12-14
+
+### Dependencies
+
+- update module golang.org/x/net to v0.64.0 [security]
+- update module github.com/cli/go-gh/v2 to v2.17.1
+- update module github.com/dlclark/regexp2/v2 to v2.14.0
+
 ## 2.8.8 - 2026-12-07
 
 ### Dependencies
