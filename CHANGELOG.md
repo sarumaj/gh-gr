@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The release bot
 writes each version's section from the commits (Conventional Commits) and the hand-written
 Unreleased section.
 
+## 2.8.10 - 2026-12-21
+
+### Dependencies
+
+- update all non-major dependencies
+- update module github.com/creativeprojects/go-selfupdate to v1.7.2
+- update module github.com/go-git/go-git/v5 to v5.19.5
+- update module github.com/neilotoole/jsoncolor to v0.10.2
+
 ## 2.8.9 - 2026-12-14
 
 ### Dependencies
