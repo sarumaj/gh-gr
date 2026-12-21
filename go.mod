@@ -1,18 +1,18 @@
 module github.com/sarumaj/gh-gr/v2
 
-go 1.27
+go 1.27.0
 
 require (
 	github.com/AlecAivazis/survey/v2 v2.3.7
 	github.com/blang/semver v3.5.1+incompatible
 	github.com/cli/go-gh/v2 v2.17.1
 	github.com/creativeprojects/go-selfupdate v1.7.2
-	github.com/dlclark/regexp2/v2 v2.14.0
+	github.com/dlclark/regexp2/v2 v2.15.0
 	github.com/fatih/color v1.19.0
 	github.com/go-git/go-git/v5 v5.19.5
 	github.com/goccy/go-json v0.12.0
 	github.com/goccy/go-yaml v1.19.2
-	github.com/neilotoole/jsoncolor v0.10.2
+	github.com/neilotoole/jsoncolor v0.11.0
 	github.com/sarumaj/go-super v1.0.3
 	github.com/schollz/progressbar/v3 v3.19.1
 	github.com/sirupsen/logrus v1.10.2
@@ -63,7 +63,7 @@ require (
 	github.com/kballard/go-shellquote v0.0.0-20180428030007-95032a82bc51 // indirect
 	github.com/kevinburke/ssh_config v1.4.0 // indirect
 	github.com/lucasb-eyer/go-colorful v1.4.1 // indirect
-	github.com/mattn/go-colorable v0.1.15 // indirect
+	github.com/mattn/go-colorable v0.1.16 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
 	github.com/mattn/go-runewidth v0.0.31 // indirect
 	github.com/mgutz/ansi v0.0.0-20200706080929-d51e80ef957d // indirect
