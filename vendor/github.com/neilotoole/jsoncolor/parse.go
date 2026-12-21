@@ -30,7 +30,7 @@ func skipSpacesN(b []byte) ([]byte, int) {
 			return b[i:], i
 		}
 	}
-	return nil, 0
+	return nil, len(b)
 }
 
 // parseInt parses a decimanl representation of an int64 from b.
@@ -61,7 +61,9 @@ func parseInt(b []byte, t reflect.Type, depth int) (int64, []byte, error) {
 		}
 
 		if len(b) > 2 && b[1] == '0' && '0' <= b[2] && b[2] <= '9' {
-			return 0, b, syntaxError(b, "invalid leading character '0' in integer")
+			// The number is -0, as the grammar has it, and the digit
+			// after it is the caller's, as it is for any other value.
+			return 0, b[2:], nil
 		}
 
 		for _, d := range b[1:] {
@@ -74,14 +76,16 @@ func parseInt(b []byte, t reflect.Type, depth int) (int64, []byte, error) {
 			}
 
 			if value < lim {
-				return 0, b, unmarshalOverflow(b, t)
+				r, err := overflowError(b, t)
+				return 0, r, err
 			}
 
 			value *= 10
 			x := int64(d - '0')
 
 			if value < (maxVal + x) {
-				return 0, b, unmarshalOverflow(b, t)
+				r, err := overflowError(b, t)
+				return 0, r, err
 			}
 
 			value -= x
@@ -94,7 +98,8 @@ func parseInt(b []byte, t reflect.Type, depth int) (int64, []byte, error) {
 		const lim = maxVal / 10
 
 		if len(b) > 1 && b[0] == '0' && '0' <= b[1] && b[1] <= '9' {
-			return 0, b, syntaxError(b, "invalid leading character '0' in integer")
+			// The number is 0, and the digit after it the caller's.
+			return 0, b[1:], nil
 		}
 
 		for _, d := range b {
@@ -108,11 +113,13 @@ func parseInt(b []byte, t reflect.Type, depth int) (int64, []byte, error) {
 			x := int64(d - '0')
 
 			if value > lim {
-				return 0, b, unmarshalOverflow(b, t)
+				r, err := overflowError(b, t)
+				return 0, r, err
 			}
 
 			if value *= 10; value > (maxVal - x) {
-				return 0, b, unmarshalOverflow(b, t)
+				r, err := overflowError(b, t)
+				return 0, r, err
 			}
 
 			value += x
@@ -125,13 +132,27 @@ func parseInt(b []byte, t reflect.Type, depth int) (int64, []byte, error) {
 		case '.', 'e', 'E': // was this actually a float?
 			v, r, err := parseNumber(b)
 			if err != nil {
-				v, r = b[:count+1], b[count+1:]
+				// Not a number at all, such as "1." or "1e": a syntax
+				// error, which stops the decoding (see stopsDecoding),
+				// as in encoding/json.
+				return 0, r, err
 			}
 			return 0, r, unmarshalTypeError(v, t)
 		}
 	}
 
 	return value, b[count:], nil
+}
+
+// overflowError returns the error for the integer at the start of b, which
+// doesn't fit a t, with the input after it, so that the decoding can go
+// on (see stopsDecoding); or a syntax error in the number.
+func overflowError(b []byte, t reflect.Type) ([]byte, error) {
+	v, r, err := parseNumber(b)
+	if err != nil {
+		return r, err
+	}
+	return r, unmarshalOverflow(v, t)
 }
 
 // parseUint is like parseInt but for unsigned integers, and depth too.
@@ -147,7 +168,8 @@ func parseUint(b []byte, t reflect.Type, depth int) (uint64, []byte, error) {
 	}
 
 	if len(b) > 1 && b[0] == '0' && '0' <= b[1] && b[1] <= '9' {
-		return 0, b, syntaxError(b, "invalid leading character '0' in integer")
+		// The number is 0, and the digit after it the caller's.
+		return 0, b[1:], nil
 	}
 
 	for _, d := range b {
@@ -161,11 +183,13 @@ func parseUint(b []byte, t reflect.Type, depth int) (uint64, []byte, error) {
 		x := uint64(d - '0')
 
 		if value > lim {
-			return 0, b, unmarshalOverflow(b, t)
+			r, err := overflowError(b, t)
+			return 0, r, err
 		}
 
 		if value *= 10; value > (maxVal - x) {
-			return 0, b, unmarshalOverflow(b, t)
+			r, err := overflowError(b, t)
+			return 0, r, err
 		}
 
 		value += x
@@ -177,7 +201,10 @@ func parseUint(b []byte, t reflect.Type, depth int) (uint64, []byte, error) {
 		case '.', 'e', 'E': // was this actually a float?
 			v, r, err := parseNumber(b)
 			if err != nil {
-				v, r = b[:count+1], b[count+1:]
+				// Not a number at all, such as "1." or "1e": a syntax
+				// error, which stops the decoding (see stopsDecoding),
+				// as in encoding/json.
+				return 0, r, err
 			}
 			return 0, r, unmarshalTypeError(v, t)
 		}
@@ -245,30 +272,32 @@ func parseNull(b []byte) ([]byte, []byte, error) {
 	if hasNullPrefix(b) {
 		return b[:4], b[4:], nil
 	}
-	if len(b) < 4 {
-		return nil, b[len(b):], unexpectedEOF(b)
-	}
-	return nil, b, syntaxError(b, "expected 'null' but found invalid token")
+	return parseLiteralError(b, "null")
 }
 
 func parseTrue(b []byte) ([]byte, []byte, error) {
 	if hasTruePrefix(b) {
 		return b[:4], b[4:], nil
 	}
-	if len(b) < 4 {
-		return nil, b[len(b):], unexpectedEOF(b)
-	}
-	return nil, b, syntaxError(b, "expected 'true' but found invalid token")
+	return parseLiteralError(b, "true")
 }
 
 func parseFalse(b []byte) ([]byte, []byte, error) {
 	if hasFalsePrefix(b) {
 		return b[:5], b[5:], nil
 	}
-	if len(b) < 5 {
+	return parseLiteralError(b, "false")
+}
+
+// parseLiteralError returns parseNull's, parseTrue's or parseFalse's error
+// for b, which doesn't start with lit. Input that ends partway through lit
+// is cut short, and anything else is a syntax error, even when it's as
+// short as that: a Decoder must report it without waiting for more input.
+func parseLiteralError(b []byte, lit string) ([]byte, []byte, error) {
+	if len(b) < len(lit) && lit[:len(b)] == string(b) {
 		return nil, b[len(b):], unexpectedEOF(b)
 	}
-	return nil, b, syntaxError(b, "expected 'false' but found invalid token")
+	return nil, b, syntaxError(b, "expected '%s' but found invalid token", lit)
 }
 
 func parseNumber(b []byte) (v, r []byte, err error) {
@@ -352,7 +381,7 @@ func parseNumber(b []byte) (v, r []byte, err error) {
 		for i < len(b) {
 			if c := b[i]; c < '0' || c > '9' {
 				if i == exponentStart {
-					err = syntaxError(b, "expected digit but found '%c'", c)
+					r, err = b[i:], syntaxError(b, "expected digit but found '%c'", c)
 					return v, r, err
 				}
 				break
@@ -383,19 +412,26 @@ func parseUnicode(b []byte) (rune, int, error) {
 }
 
 func parseStringFast(b []byte) ([]byte, []byte, bool, error) {
-	if len(b) < 2 {
-		return nil, b[len(b):], false, unexpectedEOF(b)
+	if len(b) == 0 {
+		return nil, b, false, unexpectedEOF(b)
 	}
 	if b[0] != '"' {
 		return nil, b, false, syntaxError(b, "expected '\"' at the beginning of a string value")
 	}
-
-	n := bytes.IndexByte(b[1:], '"') + 2
-	if n <= 1 {
-		return nil, b[len(b):], false, syntaxError(b, "missing '\"' at the end of a string value")
+	if len(b) < 2 {
+		return nil, b[len(b):], false, unexpectedEOF(b)
 	}
-	if bytes.IndexByte(b[1:n], '\\') < 0 && asciiValidPrint(b[1:n]) {
+
+	// Without its closing quote, the string is cut short, but the loop below
+	// still reports a bad escape or control character in what there is, so
+	// that a Decoder needn't wait for more input to report it.
+	n := bytes.IndexByte(b[1:], '"') + 2
+	if n > 1 && bytes.IndexByte(b[1:n], '\\') < 0 && asciiValidPrint(b[1:n]) {
 		return b[:n], b[n:], false, nil
+	}
+	if n <= 1 && bytes.IndexByte(b[1:], '\\') < 0 && asciiValidPrint(b[1:]) {
+		// Cut short, with nothing in it that could be invalid.
+		return nil, b[len(b):], false, syntaxError(b, "missing '\"' at the end of a string value")
 	}
 
 	for i := 1; i < len(b); i++ {
@@ -405,6 +441,10 @@ func parseStringFast(b []byte) ([]byte, []byte, bool, error) {
 				switch b[i] {
 				case '"', '\\', '/', 'n', 'r', 't', 'f', 'b':
 				case 'u':
+					if h := b[i+1:]; len(h) < 4 && isHexPrefix(h) {
+						// Cut short; the closing quote is missing too.
+						return nil, b[len(b):], false, syntaxError(b, "missing '\"' at the end of a string value")
+					}
 					_, n, err := parseUnicode(b[i+1:])
 					if err != nil {
 						return nil, b, false, err
@@ -662,19 +702,19 @@ func parseValue(b []byte) ([]byte, []byte, error) {
 
 // parseValueAt parses the JSON value at the start of b, returning it and
 // the rest of b. The value is within depth objects and arrays: one that
-// opens more than maxDepth fails with the *SyntaxError of depthError, as
-// encoding/json fails, and so the recursion here is bounded.
+// opens more than maxDepth fails with a *decodeDepthError, as encoding/json
+// fails, and so the recursion here is bounded.
 func parseValueAt(b []byte, depth int) ([]byte, []byte, error) {
 	if len(b) != 0 {
 		switch b[0] {
 		case '{':
 			if depth >= maxDepth {
-				return nil, b, depthError(b)
+				return nil, b, &decodeDepthError{rest: b[1:]}
 			}
 			return parseObject(b, depth+1)
 		case '[':
 			if depth >= maxDepth {
-				return nil, b, depthError(b)
+				return nil, b, &decodeDepthError{rest: b[1:]}
 			}
 			return parseArray(b, depth+1)
 		case '"':
@@ -708,46 +748,4 @@ func hasFalsePrefix(b []byte) bool {
 
 func hasPrefix(b []byte, s string) bool {
 	return len(b) >= len(s) && s == string(b[:len(s)])
-}
-
-func hasLeadingSign(b []byte) bool {
-	return len(b) > 0 && (b[0] == '+' || b[0] == '-')
-}
-
-func hasLeadingZeroes(b []byte) bool {
-	if hasLeadingSign(b) {
-		b = b[1:]
-	}
-	return len(b) > 1 && b[0] == '0' && '0' <= b[1] && b[1] <= '9'
-}
-
-func appendToLower(b, s []byte) []byte {
-	if asciiValid(s) { // fast path for ascii strings
-		i := 0
-
-		for j := range s {
-			c := s[j]
-
-			if 'A' <= c && c <= 'Z' {
-				b = append(b, s[i:j]...)
-				b = append(b, c+('a'-'A'))
-				i = j + 1
-			}
-		}
-
-		return append(b, s[i:]...)
-	}
-
-	for _, r := range string(s) {
-		b = appendRune(b, foldRune(r))
-	}
-
-	return b
-}
-
-func foldRune(r rune) rune {
-	if r = unicode.SimpleFold(r); 'A' <= r && r <= 'Z' {
-		r += 'a' - 'A'
-	}
-	return r
 }

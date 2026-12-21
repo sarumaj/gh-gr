@@ -2,12 +2,14 @@
 
 ## Supported Versions
 
-Only the latest minor release line receives security fixes.
+The latest minor release line receives fixes. The v0.10 line, the last for Go 1.25 and 1.26,
+receives security fixes only (see [Go versions](README.md#go-versions)).
 
-| Version   | Supported          |
-| --------- | ------------------ |
-| v0.10.x   | :white_check_mark: |
-| < v0.10.0 | :x:                |
+| Version   | Supported            |
+| --------- | -------------------- |
+| v0.11.x   | :white_check_mark:   |
+| v0.10.x   | Security fixes only  |
+| < v0.10.0 | :x:                  |
 
 ## Reporting a Vulnerability
 

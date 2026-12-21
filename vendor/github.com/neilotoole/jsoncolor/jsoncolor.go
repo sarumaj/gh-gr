@@ -1,3 +1,28 @@
+// Package jsoncolor is a drop-in replacement for the standard library's
+// encoding/json that emits colorized (and optionally indented) JSON.
+//
+// It is aimed at command-line tools that want jq-style colored output.
+// Colorization and indentation are performed inline in the encoder, which makes
+// it considerably faster than indenting via the standard library's json.Indent.
+//
+// The API mirrors encoding/json: use [NewEncoder] with [Encoder.Encode], or the
+// package-level [Marshal] and [MarshalIndent] functions, exactly as you would
+// with the standard library. To enable color, construct a [Colors] value (or use
+// [DefaultColors], which approximates jq's palette) and call [Encoder.SetColors].
+// A nil or zero-value [Colors] disables colorization, so jsoncolor remains a
+// faithful drop-in when color is not desired.
+//
+// jsoncolor tracks Go 1.27's encoding/json. It does not yet implement an API
+// compatible with encoding/json/v2; that will come in a later release. Built
+// with GOEXPERIMENT=nojsonv2, it keeps encoding/json's default behavior rather
+// than encoding/json's older behavior in that mode, except where the standard
+// library's own types differ there: json/v2's MarshalJSONTo and
+// UnmarshalJSONFrom methods don't exist, including json.Number's, and
+// RawMessage is not an alias of jsontext.Value. Compact, HTMLEscape and Indent
+// call encoding/json's.
+//
+// jsoncolor is layered onto a fork of github.com/segmentio/encoding/json; see
+// SEGMENTIO_README.md for the upstream package's documentation.
 package jsoncolor
 
 // Colors specifies colorization of JSON output. Each field
@@ -61,7 +86,9 @@ type Colors struct {
 	// When unset (the zero value), it falls back to Punc.
 	Colon Color
 
-	// TextMarshaler is the color for values implementing encoding.TextMarshaler.
+	// TextMarshaler is the color for values encoded through their
+	// encoding.TextMarshaler or encoding.TextAppender method. Map keys
+	// written through those methods are colored by Key, like other keys.
 	// When unset (the zero value), it falls back to String.
 	TextMarshaler Color
 }
@@ -162,8 +189,8 @@ func (c *Colors) puncColor(v byte) Color {
 	return clr
 }
 
-// textMarshalerColor returns the Color to use for values implementing
-// encoding.TextMarshaler. When TextMarshaler is the zero value (unset), it
+// textMarshalerColor returns the Color to use for values encoded through
+// MarshalText or AppendText. When TextMarshaler is the zero value (unset), it
 // falls back to String. This preserves backward compatibility for callers
 // written before TextMarshaler was added to Colors.
 func (c *Colors) textMarshalerColor() Color {
