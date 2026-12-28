@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The release bot
 writes each version's section from the commits (Conventional Commits) and the hand-written
 Unreleased section.
 
+<!-- markdownlint-disable MD013 -->
+
+## 2.8.11 - 2026-12-28
+
+### Dependencies
+
+- update module github.com/dlclark/regexp2/v2 to v2.15.1
+
 ## 2.8.10 - 2026-12-21
 
 ### Dependencies
